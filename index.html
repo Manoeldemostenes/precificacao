@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>PRECIFICAÇÃO IDEAL</title>
+<meta name="claude:search" content="Aplicativo de precificação para lanchonete: cadastro de insumos em kg, grama e unidade, ficha de custo por produto, margem de lucro em porcentagem, resumo de custos, relatório em PDF com preços de venda e backup. Tema escuro verde e amarelo mostarda.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--bg:#0b130e;--panel:#121d16;--panel2:#18271d;--line:#24382b;--tx:#e8efe9;--mut:#8fa596;--g:#2ea05a;--g2:#1f7a43;--m:#e1ad01;--bad:#e5645a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark}}
+*{box-sizing:border-box}html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,"Segoe UI",Roboto,sans-serif;min-height:100%}
+.app{display:flex;min-height:100vh}
+aside{width:236px;background:var(--panel);border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;align-self:flex-start;height:100vh;display:flex;flex-direction:column;gap:6px}
+.brand{font-weight:800;letter-spacing:.5px;color:var(--m);font-size:17px;padding:4px 8px 16px;display:flex;align-items:center;gap:8px;line-height:1.1}
+.brand svg{flex:none}
+nav button{all:unset;display:block;width:100%;box-sizing:border-box;padding:11px 12px;border-radius:8px;color:var(--mut);cursor:pointer;font-weight:600}
+nav button:hover{background:var(--panel2);color:var(--tx)}
+nav button.on{background:var(--g2);color:#fff}
+main{flex:1;padding:24px;min-width:0;max-width:1100px}
+h1{margin:0 0 4px;font-size:22px;color:var(--m)}h2{font-size:16px;margin:0 0 12px;color:var(--g)}
+.sub{color:var(--mut);margin:0 0 18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+label{display:block;font-size:12px;color:var(--mut);margin-bottom:4px}
+input,select{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:inherit}
+input:focus,select:focus{outline:2px solid var(--m);border-color:var(--m)}
+.btn{background:var(--g);color:#fff;border:0;border-radius:8px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn:hover{background:#38b968}.btn.y{background:var(--m);color:#1a1400}.btn.y:hover{background:#f0bc12}
+.btn.s{background:var(--panel2);border:1px solid var(--line);color:var(--tx)}.btn.d{background:transparent;color:var(--bad);border:1px solid var(--bad);padding:5px 10px}
+.btn.sm{padding:5px 10px;font-size:13px}
+.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:520px}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--m);font-size:12px;text-transform:uppercase;letter-spacing:.5px}td.r,th.r{text-align:right}
+.tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.k{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px}
+.k span{display:block;color:var(--mut);font-size:12px}.k b{font-size:19px}.k.hl b{color:var(--m)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.hint{color:var(--mut);font-size:13px;margin-top:6px}
+.empty{color:var(--mut);padding:10px 0}.msg{margin-top:10px;color:var(--m);font-weight:600}
+.pill{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:12px;color:var(--mut)}
+.pgs{display:none}.pgs.on{display:block}
+@media (max-width:760px){.app{flex-direction:column}aside{width:100%;height:auto;position:static;flex-direction:row;flex-wrap:wrap;padding:10px}.brand{width:100%;padding-bottom:6px}nav{display:contents}nav button{width:auto;flex:1 1 40%;text-align:center}main{padding:14px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+ <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="12" fill="#1f7a43"/><text x="13" y="18.5" text-anchor="middle" font-size="15" font-weight="800" fill="#e1ad01" font-family="system-ui">$</text></svg><span>PRECIFICAÇÃO IDEAL</span></div>
+ <nav>
+  <button data-p="ins" class="on">Insumos</button>
+  <button data-p="pro">Produtos</button>
+  <button data-p="res">Resumo e Relatório</button>
+  <button data-p="bak">Backup</button>
+ </nav>
+</aside>
+<main>
+
+<section id="ins" class="pgs on">
+ <h1>Insumos</h1><p class="sub">Cadastre o que você compra e quanto pagou. O custo por kg, grama ou unidade é calculado na hora.</p>
+ <div class="card"><h2 id="insT">Novo insumo</h2>
+  <div class="grid">
+   <div><label>Nome</label><input id="iN" placeholder="Ex.: Queijo mussarela"></div>
+   <div><label>Comprei por</label><select id="iU"><option value="kg">Quilo (kg)</option><option value="g">Grama (g)</option><option value="un">Unidade (un)</option></select></div>
+   <div><label>Quantidade da embalagem</label><input id="iQ" type="number" min="0" step="any" placeholder="Ex.: 1"></div>
+   <div><label>Preço pago (R$)</label><input id="iP" type="number" min="0" step="any" placeholder="Ex.: 38,90"></div>
+   <div><label id="iVL">Valor unitário (R$ por kg)</label><input id="iV" type="number" min="0" step="any" placeholder="Ex.: 38,90"></div>
+   <div><button class="btn" id="iS">Salvar insumo</button></div>
+  </div>
+  <div class="hint" id="iPrev"></div>
+ </div>
+ <div class="card"><div class="wrap"><table><thead><tr><th>Insumo</th><th>Embalagem</th><th class="r">Preço</th><th class="r">Valor unit.</th><th class="r">Custo/kg</th><th class="r">Custo/g</th><th class="r">Custo/un</th><th></th></tr></thead><tbody id="iT"></tbody></table></div><div class="empty" id="iE">Nenhum insumo cadastrado.</div></div>
+</section>
+
+<section id="pro" class="pgs">
+ <h1>Produtos</h1><p class="sub">Monte a ficha de custo, defina o lucro desejado e veja o preço de venda.</p>
+ <div class="card"><h2>Dados do produto</h2>
+  <div class="row" style="margin-bottom:12px"><div style="flex:1;min-width:200px"><label>Produto em edição</label><select id="pSel"></select></div><div style="align-self:end" class="row"><button class="btn s" id="pNew">Novo produto</button><button class="btn d" id="pDel">Excluir</button></div></div>
+  <div class="grid">
+   <div><label>Nome do produto</label><input id="pN" placeholder="Ex.: X-Burguer"></div>
+   <div><label>Rendimento (unidades)</label><input id="pR" type="number" min="1" step="any" value="1"></div>
+   <div><label>Outros custos (R$) embalagem, gás...</label><input id="pX" type="number" min="0" step="any" value="0"></div>
+   <div><label>Lucro desejado (%)</label><input id="pL" type="number" min="0" step="any" value="30"></div>
+  </div>
+ </div>
+ <div class="card"><h2>Ingredientes do produto</h2>
+  <div class="grid">
+   <div style="grid-column:span 2"><label>Insumo</label><select id="aI"></select></div>
+   <div><label>Quantidade usada</label><input id="aQ" type="number" min="0" step="any" placeholder="Ex.: 150"></div>
+   <div><label>Medida</label><select id="aU"><option value="g">Grama (g)</option><option value="kg">Quilo (kg)</option><option value="un">Unidade (un)</option></select></div>
+   <div><button class="btn y" id="aB">Adicionar</button></div>
+  </div>
+  <div class="wrap" style="margin-top:12px"><table><thead><tr><th>Ingrediente</th><th class="r">Quantidade</th><th class="r">Custo</th><th></th></tr></thead><tbody id="aT"></tbody></table></div>
+  <div class="empty" id="aE">Selecione ou crie um produto e adicione ingredientes.</div>
+  <div class="tot" id="pTot"></div>
+ </div>
+</section>
+
+<section id="res" class="pgs">
+ <h1>Resumo de Custos</h1><p class="sub">Custo total de cada produto e preço final de venda.</p>
+ <div class="card"><div class="wrap"><table><thead><tr><th>Produto</th><th class="r">Rend.</th><th class="r">Custo total</th><th class="r">Custo/un</th><th class="r">Lucro %</th><th class="r">Lucro/un</th><th class="r">Preço de venda</th></tr></thead><tbody id="rT"></tbody></table></div><div class="empty" id="rE">Nenhum produto cadastrado.</div>
+ <div class="row" style="margin-top:14px"><button class="btn y" id="rPdf">Gerar relatório em PDF</button><span class="msg" id="rMsg"></span></div></div>
+</section>
+
+<section id="bak" class="pgs">
+ <h1>Backup</h1><p class="sub">Salve seus insumos e produtos em um arquivo e recupere quando precisar.</p>
+ <div class="card"><div class="row"><button class="btn" id="bE">Executar backup</button><button class="btn y" id="bR">Recuperar backup</button><input type="file" id="bF" accept=".json,application/json" hidden></div><div class="msg" id="bM"></div><div class="hint">Recuperar substitui os dados atuais pelos do arquivo escolhido.</div></div>
+</section>
+
+</main>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const brl=v=>(isFinite(v)?v:0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:0};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const KEY='precificacao-ideal-v1';
+let S={insumos:[],produtos:[]},editIns=null,curP=null;
+try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);if(d&&Array.isArray(d.insumos)&&Array.isArray(d.produtos))S=d}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+// custo base: por g (peso) ou por un
+function base(i){const q=num(i.qtd)||1,p=num(i.preco);if(i.un==='kg')return{tipo:'w',c:p/(q*1000)};if(i.un==='g')return{tipo:'w',c:p/q};return{tipo:'u',c:p/q}}
+function itemCost(it){const i=S.insumos.find(x=>x.id===it.ins);if(!i)return 0;const b=base(i),q=num(it.qtd);
+ if(b.tipo==='w'){if(it.un==='kg')return b.c*q*1000;if(it.un==='g')return b.c*q;return 0}
+ return it.un==='un'?b.c*q:0}
+function calc(p){const itens=p.itens.reduce((a,it)=>a+itemCost(it),0),total=itens+num(p.extra),r=num(p.rend)||1,cu=total/r,l=num(p.lucro),venda=cu*(1+l/100);return{total,cu,venda,lu:venda-cu,r,l}}
+const fmtQ=(i)=>num(i.qtd).toLocaleString('pt-BR')+' '+i.un;
+// nav
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pgs').forEach(s=>s.classList.toggle('on',s.id===b.dataset.p));render()});
+// insumos
+function prev(){const i={un:$('iU').value,qtd:$('iQ').value,preco:$('iP').value};if(!num(i.qtd)||!num(i.preco)){$('iPrev').textContent='';return}const b=base(i);$('iPrev').textContent=b.tipo==='w'?`Custo: ${brl(b.c*1000)} por kg  |  ${brl(b.c)} por grama`:`Custo: ${brl(b.c)} por unidade`}
+function unitLbl(){$('iVL').textContent='Valor unitário (R$ por '+$('iU').value+')'}
+function syncV(){const q=num($('iQ').value),p=num($('iP').value);$('iV').value=q&&p?+(p/q).toFixed(4):'';unitLbl()}
+$('iU').oninput=()=>{unitLbl();prev()};
+$('iP').oninput=()=>{syncV();prev()};
+$('iQ').oninput=()=>{const q=num($('iQ').value),v=num($('iV').value);if(num($('iP').value))syncV();else if(q&&v)$('iP').value=+(v*q).toFixed(2);prev()};
+$('iV').oninput=()=>{const q=num($('iQ').value),v=num($('iV').value);if(q&&v)$('iP').value=+(v*q).toFixed(2);prev()};
+$('iS').onclick=()=>{const n=$('iN').value.trim();if(!n||!num($('iQ').value)||!num($('iP').value)){alert('Preencha nome, quantidade e preço.');return}
+ const o={id:editIns||uid(),nome:n,un:$('iU').value,qtd:num($('iQ').value),preco:num($('iP').value)};
+ const k=S.insumos.findIndex(x=>x.id===o.id);k>=0?S.insumos[k]=o:S.insumos.push(o);
+ editIns=null;$('iT').innerHTML;['iN','iQ','iP','iV'].forEach(x=>$(x).value='');unitLbl();$('insT').textContent='Novo insumo';prev();save();render()};
+function renderIns(){$('iE').style.display=S.insumos.length?'none':'block';
+ $('iT').innerHTML=S.insumos.map(i=>{const b=base(i);return `<tr><td>${esc(i.nome)}</td><td>${fmtQ(i)}</td><td class="r">${brl(i.preco)}</td><td class="r">${brl(i.preco/(num(i.qtd)||1))}/${i.un}</td><td class="r">${b.tipo==='w'?brl(b.c*1000):'-'}</td><td class="r">${b.tipo==='w'?brl(b.c):'-'}</td><td class="r">${b.tipo==='u'?brl(b.c):'-'}</td><td class="r"><button class="btn s sm" data-e="${i.id}">Editar</button> <button class="btn d sm" data-x="${i.id}">Excluir</button></td></tr>`}).join('');
+ $('iT').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const i=S.insumos.find(x=>x.id===b.dataset.e);editIns=i.id;$('iN').value=i.nome;$('iU').value=i.un;$('iQ').value=i.qtd;$('iP').value=i.preco;syncV();$('insT').textContent='Editando insumo';prev();scrollTo(0,0)});
+ $('iT').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{if(!confirm('Excluir este insumo? Ele será removido das fichas dos produtos.'))return;const id=b.dataset.x;S.insumos=S.insumos.filter(x=>x.id!==id);S.produtos.forEach(p=>p.itens=p.itens.filter(t=>t.ins!==id));save();render()})}
+// produtos
+const P=()=>S.produtos.find(p=>p.id===curP);
+function renderPro(){const sel=$('pSel');sel.innerHTML='<option value="">- selecione -</option>'+S.produtos.map(p=>`<option value="${p.id}">${esc(p.nome||'Sem nome')}</option>`).join('');sel.value=curP||'';
+ const p=P();$('pN').value=p?p.nome:'';$('pR').value=p?p.rend:1;$('pX').value=p?p.extra:0;$('pL').value=p?p.lucro:30;
+ $('aI').innerHTML=S.insumos.map(i=>`<option value="${i.id}">${esc(i.nome)} (${i.un})</option>`).join('');
+ renderItens()}
+function renderItens(){const p=P();$('aE').style.display=p&&p.itens.length?'none':'block';
+ $('aT').innerHTML=p?p.itens.map((t,k)=>{const i=S.insumos.find(x=>x.id===t.ins);return `<tr><td>${i?esc(i.nome):'(removido)'}</td><td class="r">${num(t.qtd).toLocaleString('pt-BR')} ${t.un}</td><td class="r">${brl(itemCost(t))}</td><td class="r"><button class="btn d sm" data-k="${k}">Remover</button></td></tr>`}).join(''):'';
+ $('aT').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{P().itens.splice(+b.dataset.k,1);save();renderItens()});
+ if(!p){$('pTot').innerHTML='';return}const c=calc(p);
+ $('pTot').innerHTML=`<div class="k"><span>Custo total</span><b>${brl(c.total)}</b></div><div class="k"><span>Custo por unidade</span><b>${brl(c.cu)}</b></div><div class="k"><span>Lucro por unidade (${c.l.toLocaleString('pt-BR')}%)</span><b>${brl(c.lu)}</b></div><div class="k hl"><span>Preço de venda</span><b>${brl(c.venda)}</b></div>`}
+function upd(){let p=P();if(!p){if(!$('pN').value.trim())return;p={id:uid(),nome:'',rend:1,extra:0,lucro:30,itens:[]};S.produtos.push(p);curP=p.id}
+ p.nome=$('pN').value;p.rend=num($('pR').value)||1;p.extra=num($('pX').value);p.lucro=num($('pL').value);save();renderItens();
+ const o=[...$('pSel').options].find(x=>x.value===p.id);if(o)o.textContent=p.nome||'Sem nome';else renderPro()}
+['pN','pR','pX','pL'].forEach(k=>$(k).oninput=upd);
+$('pSel').onchange=()=>{curP=$('pSel').value||null;renderPro()};
+$('pNew').onclick=()=>{curP=null;renderPro();$('pN').focus()};
+$('pDel').onclick=()=>{if(!curP||!confirm('Excluir este produto?'))return;S.produtos=S.produtos.filter(p=>p.id!==curP);curP=null;save();renderPro()};
+$('aB').onclick=()=>{if(!P()){alert('Informe o nome do produto primeiro.');return}if(!$('aI').value||!num($('aQ').value)){alert('Escolha o insumo e a quantidade.');return}
+ const i=S.insumos.find(x=>x.id===$('aI').value),un=$('aU').value,b=base(i);
+ if((b.tipo==='w'&&un==='un')||(b.tipo==='u'&&un!=='un')){alert(b.tipo==='w'?'Este insumo é por peso: use g ou kg.':'Este insumo é por unidade: use un.');return}
+ P().itens.push({ins:i.id,qtd:num($('aQ').value),un});$('aQ').value='';save();renderItens()};
+$('aI').onchange=()=>{const i=S.insumos.find(x=>x.id===$('aI').value);if(i)$('aU').value=i.un==='un'?'un':'g'};
+// resumo
+function renderRes(){$('rE').style.display=S.produtos.length?'none':'block';
+ $('rT').innerHTML=S.produtos.map(p=>{const c=calc(p);return `<tr><td>${esc(p.nome||'Sem nome')}</td><td class="r">${c.r}</td><td class="r">${brl(c.total)}</td><td class="r">${brl(c.cu)}</td><td class="r">${c.l.toLocaleString('pt-BR')}%</td><td class="r">${brl(c.lu)}</td><td class="r"><b style="color:var(--m)">${brl(c.venda)}</b></td></tr>`}).join('')}
+async function dl(name,blob){const d=await claude.use('downloads');if(!d)throw new Error('indisponivel');await d.save({filename:name,data:blob})}
+$('rPdf').onclick=async()=>{if(!S.produtos.length){$('rMsg').textContent='Cadastre produtos primeiro.';return}
+ try{const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'});
+ doc.setFillColor(18,29,22);doc.rect(0,0,210,28,'F');doc.setTextColor(225,173,1);doc.setFontSize(18);doc.setFont('helvetica','bold');doc.text('PRECIFICAÇÃO IDEAL',14,13);
+ doc.setFontSize(10);doc.setTextColor(200,215,205);doc.setFont('helvetica','normal');doc.text('Relatório de preços de venda - '+new Date().toLocaleDateString('pt-BR'),14,21);
+ let y=38;const cols=[14,84,112,140,168],H=['Produto','Custo total','Custo/un','Lucro %','Preço venda'];
+ const head=()=>{doc.setFillColor(31,122,67);doc.rect(12,y-5,186,8,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(10);H.forEach((h,i)=>doc.text(h,cols[i],y));y+=8;doc.setFont('helvetica','normal');doc.setTextColor(30,30,30)};
+ head();S.produtos.forEach((p,n)=>{if(y>275){doc.addPage();y=20;head()}const c=calc(p);if(n%2){doc.setFillColor(238,244,240);doc.rect(12,y-5,186,8,'F')}
+  doc.setTextColor(30,30,30);doc.text(doc.splitTextToSize(p.nome||'Sem nome',66)[0],cols[0],y);doc.text(brl(c.total),cols[1],y);doc.text(brl(c.cu),cols[2],y);doc.text(c.l.toLocaleString('pt-BR')+'%',cols[3],y);
+  doc.setFont('helvetica','bold');doc.setTextColor(150,110,0);doc.text(brl(c.venda),cols[4],y);doc.setFont('helvetica','normal');y+=8});
+ await dl('precos-de-venda.pdf',doc.output('blob'));$('rMsg').textContent='PDF gerado.'}catch(e){$('rMsg').textContent='Não foi possível salvar o PDF.'}};
+// backup
+$('bE').onclick=async()=>{try{await dl('backup-precificacao-ideal.json',new Blob([JSON.stringify({app:'precificacao-ideal',data:S},null,1)],{type:'application/json'}));$('bM').textContent='Backup executado.'}catch(e){$('bM').textContent='Backup não concluído.'}};
+$('bR').onclick=()=>$('bF').click();
+$('bF').onchange=async()=>{const f=$('bF').files[0];if(!f)return;try{const j=JSON.parse(await f.text()),d=j.data||j;if(!Array.isArray(d.insumos)||!Array.isArray(d.produtos))throw 0;S={insumos:d.insumos,produtos:d.produtos};curP=null;save();render();$('bM').textContent='Backup recuperado com sucesso.'}catch(e){$('bM').textContent='Arquivo de backup inválido.'}$('bF').value=''};
+function render(){renderIns();renderPro();renderRes()}
+render();
+</script>
+</body>
+</html>
